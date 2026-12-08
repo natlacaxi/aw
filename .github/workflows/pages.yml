@@ -1,4 +1,4 @@
-name: Déployer TalcoAwake sur GitHub Pages
+name: Dézipper et afficher TalcoAwake
 
 on:
   push:
@@ -22,14 +22,33 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - name: Préparer le site (sans fichiers de dépôt)
+
+      - name: Dézipper TalcoAwake.zip
+        shell: bash
         run: |
+          set -e
+          ZIP=$(ls *.zip 2>/dev/null | head -n 1 || true)
+          if [ -z "$ZIP" ]; then echo "Aucun fichier .zip à la racine du dépôt"; exit 1; fi
+          echo "Dézippage de $ZIP"
           mkdir _site
-          rsync -a --exclude '.git' --exclude '.github' --exclude '_site' --exclude 'README.md' ./ _site/
+          unzip -q -o "$ZIP" -d _site
+          rm -rf _site/__MACOSX
+          # Si le zip contient un seul dossier, on remonte son contenu à la racine
+          if [ "$(ls -A _site | wc -l)" = "1" ] && [ -d "_site/$(ls -A _site)" ]; then
+            d="_site/$(ls -A _site)"
+            shopt -s dotglob
+            mv "$d"/* _site/
+            rmdir "$d"
+          fi
           touch _site/.nojekyll
+          test -f _site/index.html || { echo "index.html introuvable dans le zip"; exit 1; }
+          find _site -type f | sort
+
+      - uses: actions/configure-pages@v5
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+
       - id: deployment
         uses: actions/deploy-pages@v4
