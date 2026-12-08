@@ -1,0 +1,2 @@
+const THEMES={violet:['#a855f7','#6d28d9'],vert:['#30d158','#0a8f3c'],bleu:['#0a84ff','#0040a8'],rouge:['#ff453a','#a30d05'],orange:['#ff9f0a','#c25e00'],rose:['#ff4fa3','#b0125f'],cyan:['#32e6f0','#0a7f9e'],blanc:['#ffffff','#9a9aa8'],arcenciel:['#ff453a','#bf5af2']};
+const SHAPES={rond:'circle(50%)',carre:'inset(0 round 28%)',hexagone:'polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%)',etoile:'polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)',losange:'polygon(50% 0,100% 50%,50% 100%,0 50%)'};
