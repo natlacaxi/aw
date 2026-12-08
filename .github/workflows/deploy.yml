@@ -16,11 +16,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -29,24 +26,33 @@ jobs:
           rm -rf site
           mkdir site
           unzip -o TalcoAwake.zip -d site
-          # si le zip contient un seul dossier racine, on le remonte
           if [ ! -f site/index.html ] && [ "$(ls -1 site | wc -l)" = "1" ]; then
             d=$(ls -1 site)
-            mv "site/$d"/* "site/$d"/.[!.]* site/ 2>/dev/null || true
+            mv "site/$d"/* site/
             rmdir "site/$d"
           fi
           test -f site/index.html
+          touch site/.nojekyll
 
       - name: Afficher les fichiers
         run: |
-          echo "### Fichiers déployés" >> "$GITHUB_STEP_SUMMARY"
+          echo '### Fichiers déployés' >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-          (cd site && find . -type f | sort | xargs ls -l | awk '{print $5"\t"$9}') | tee -a "$GITHUB_STEP_SUMMARY"
+          (cd site && find . -type f | sort) | tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/configure-pages@v5
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
