@@ -7,48 +7,53 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Dézipper TalcoAwake.zip
+      - name: Dézipper le zip du dépôt
         shell: bash
         run: |
           set -e
           ZIP=$(ls *.zip 2>/dev/null | head -n 1 || true)
           if [ -z "$ZIP" ]; then echo "Aucun fichier .zip à la racine du dépôt"; exit 1; fi
           echo "Dézippage de $ZIP"
-          mkdir _site
-          unzip -q -o "$ZIP" -d _site
-          rm -rf _site/__MACOSX
+          mkdir site
+          unzip -q -o "$ZIP" -d site
+          rm -rf site/__MACOSX
           # Si le zip contient un seul dossier, on remonte son contenu à la racine
-          if [ "$(ls -A _site | wc -l)" = "1" ] && [ -d "_site/$(ls -A _site)" ]; then
-            d="_site/$(ls -A _site)"
+          if [ "$(ls -A site | wc -l)" = "1" ] && [ -d "site/$(ls -A site)" ]; then
+            d="site/$(ls -A site)"
             shopt -s dotglob
-            mv "$d"/* _site/
+            mv "$d"/* site/
             rmdir "$d"
           fi
-          touch _site/.nojekyll
-          test -f _site/index.html || { echo "index.html introuvable dans le zip"; exit 1; }
-          find _site -type f | sort
+          test -f site/index.html || { echo "index.html introuvable dans le zip"; exit 1; }
+          find site -type f | sort
 
       - uses: actions/configure-pages@v5
 
-      - uses: actions/upload-pages-artifact@v3
+      - name: Envoyer le site
+        uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: site
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
