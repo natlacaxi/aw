@@ -32,6 +32,7 @@ jobs:
             rmdir "site/$d"
           fi
           test -f site/index.html
+          cp TalcoAwake.zip site/TalcoAwake.zip
           touch site/.nojekyll
 
       - name: Afficher les fichiers
