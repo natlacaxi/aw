@@ -64,6 +64,7 @@ footer b{color:var(--txt);font-size:20px;font-variant-numeric:tabular-nums}
 .al-time{font-size:clamp(60px,22vw,96px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-.03em}
 .al-title{margin:4px 0 0;font-size:clamp(24px,7vw,30px);font-weight:700;letter-spacing:-.02em}
 .al-sub{margin:0;color:#ffb4ae;font-size:17px;line-height:1.4;min-height:1.4em}
+.al-hint{margin:6px 0 0;padding:8px 14px;border-radius:14px;background:rgba(255,255,255,.12);color:#fff;font-size:14px;line-height:1.35}
 .al-ok{width:100%;min-height:68px;margin-top:18px;border:0;border-radius:22px;background:#fff;color:#a30d05;font-size:21px;font-weight:700;transition:transform .12s}
 .al-ok:active{transform:scale(.97)}
 .al-sec{width:100%;min-height:52px;border:0;border-radius:18px;background:rgba(255,255,255,.12);color:#fff;font-size:17px;font-weight:600}

@@ -66,7 +66,7 @@ function renderChip(){
 function nextAlarm(from){const [h,m,s]=parseT(S.aTime),d=new Date(from);d.setHours(h,m,s,0);if(d.getTime()<=from)d.setDate(d.getDate()+1);if(S.aRep==='week')while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);return d.getTime()}
 function armAlarm(announce){
  S.aSnz=0;S.aNext=S.aOn?nextAlarm(Date.now()):0;save();renderChip();updateLock();
- if(announce&&S.aOn){toast(`Alarme réglée à ${alarmLabel()} · ${rel(S.aNext-Date.now())}`,'ok');askNotif(true);Snd.unlock()}
+ if(announce&&S.aOn){toast(`Alarme réglée à ${alarmLabel()} · ${rel(S.aNext-Date.now())}`,'ok');askNotif(true);Snd.unlock();setTimeout(volHint,3400)}
 }
 function advanceAlarm(){
  if(S.aRep==='once'){S.aOn=false;S.aNext=0;const c=$('#f-aOn');if(c)c.checked=false}
@@ -156,6 +156,8 @@ function buildDur(label){
 }
 
 /* ---------- Session anti-endormissement ---------- */
+/* Avertissement son : on ne peut pas lire le volume du téléphone, donc on le rappelle. */
+function volHint(){if(S.vol===0)toast('Le volume de l’app est à 0 : monte-le dans les réglages.','warn');else toast('🔊 Monte le volume du téléphone et coupe le mode silencieux, sinon tu n’entendras pas la sirène.','warn')}
 function setSt(s){st=s;document.body.dataset.state=s}
 function next(){cur=Math.max(800,delaySec()*1000*(S.mode==='aleatoire'?.5+Math.random()*.5:1));dl=Date.now()+cur;warnPlayed=false}
 function sndTap(){if(S.mode!=='discret')Snd.tap(S.tap)}
@@ -169,7 +171,7 @@ function unlock(){if(wake){try{wake.release()}catch(e){}wake=null}}
 function updateLock(){const want=st==='run'||st==='alarm'||(S.keepOn&&((S.aOn&&S.aNext)||S.aSnz));want?lock():unlock()}
 function start(){
  Snd.unlock();taps=0;$('#taps').textContent=0;t0=Date.now();next();setSt('run');
- $('#stop').hidden=false;btn.textContent='Appuie';updateLock();askNotif(false);sndTap();
+ $('#stop').hidden=false;btn.textContent='Appuie';updateLock();askNotif(false);sndTap();volHint();
 }
 function move(){wrap.style.left=(18+Math.random()*64)+'%';wrap.style.top=(18+Math.random()*64)+'%'}
 function ripple(){if(S.fx!=='ripple')return;const s=document.createElement('span');s.className='rp';btn.append(s);setTimeout(()=>s.remove(),600)}
@@ -203,13 +205,14 @@ function showAlert(r,prev){
  setTxt($('#al-sub'),clock?`Alarme de ${alarmLabel()}`:`Tu n’as plus appuyé depuis ${durLabel(cur||delaySec()*1000)}.`);
  setTxt($('#al-ok'),prev?'Fermer l’aperçu':clock?'Arrêter l’alarme':'Je suis réveillé');
  const s=$('#al-sec');s.hidden=prev;setTxt(s,clock?`Reporter de ${S.snz} min`:'Terminer la session');
- $('#alert').classList.add('open');tickClock();
+ $('#alert').classList.add('open');tickClock();$('#al-hint').hidden=prev;
 }
 function hideAlert(){$('#alert').classList.remove('open')}
 function startVib(){const VP=[[60],[120,100,120],[200,100,200,100,200],[350,100,350,100,350],[500,150,500,150,500]];let i=0;const go=()=>vb(VP[Math.min(i++,VP.length-1)]);go();vi=setInterval(go,2000)}
 function alarm(r){
  reason=r||'miss';wasRun=st==='run';
  setSt('alarm');document.body.classList.remove('warn');btn.textContent='Réveillé !';
+ if(Snd.blocked()){Snd.unlock();toast('Son bloqué : touche l’écran pour activer la sonnerie.','warn')}
  Snd.ring(reason==='clock'?S.aSnd:S.alarm,{esc:S.esc,escT:S.escT,ramp:S.ramp,skipIntro:reason==='miss'&&warnPlayed});
  clearInterval(vi);startVib();notify(reason);showAlert(reason,false);updateLock();
 }
@@ -285,7 +288,7 @@ tp.ontouchend=e=>{if(y0===null)return;const d=e.changedTouches[0].clientY-y0;y0=
 function stopTest(){clearTimeout(testT);testing=false;if(st!=='alarm'){Snd.stop();if(navigator.vibrate)try{navigator.vibrate(0)}catch(e){}}$('#test').textContent='Tester la sonnerie'}
 $('#test').onclick=()=>{
  if(st==='alarm')return;if(testing)return stopTest();
- Snd.unlock();testing=true;$('#test').textContent='Arrêter le test';
+ Snd.unlock();testing=true;$('#test').textContent='Arrêter le test';volHint();
  Snd.ring(S.aOn?S.aSnd:S.alarm,{esc:S.esc,escT:S.escT,ramp:S.ramp});vb([400,100,400]);
  testT=setTimeout(stopTest,((S.esc?S.escT:0)+Math.min(S.ramp,10))*1000+1500);
 };

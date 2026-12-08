@@ -10,7 +10,7 @@ PWA anti-endormissement : appuie sur le bouton avant la fin de la barre, sinon b
 - **Hors connexion** : tous les fichiers (images de démarrage comprises) sont téléchargés à l'installation de la PWA.
 
 ## Notes
-- Mise à jour : changer `v` dans `js/files.js` (ex. `talcoawake-v5`).
+- Mise à jour : changer `v` dans `js/files.js` (ex. `talcoawake-v6`).
 - Une alarme à heure précise sonne tant que l'app reste ouverte (écran allumé grâce à l'option « Garder l'écran allumé »). Un navigateur peut suspendre une page quand le téléphone est verrouillé.
 - Sans serveur, `index.html` s'ouvre aussi directement en hors-connexion (sans installation PWA).
 
